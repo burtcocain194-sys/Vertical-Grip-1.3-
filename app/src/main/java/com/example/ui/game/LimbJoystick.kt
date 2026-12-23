@@ -165,15 +165,15 @@ fun LimbJoystick(
                         val deltaFromDown = hypot(change.position.x - down.position.x, change.position.y - down.position.y)
                         if (deltaFromDown > maxMoved) maxMoved = deltaFromDown
 
-                        // Release hold immediately once finger starts dragging past tiny tap deadzone
-                        if (!dragStarted && deltaFromDown > maxRadiusPx * 0.08f) {
+                        // Release hold only once finger deliberately drags past a calmer tap deadzone
+                        if (!dragStarted && deltaFromDown > maxRadiusPx * 0.13f) {
                             dragStarted = true
                             latestOnDragStart()
                         }
 
                         // Detect rapid back-and-forth swipe for "Ausschütteln"
                         val stepX = change.position.x - lastX
-                        if (abs(stepX) > 7.5f) {
+                        if (abs(stepX) > 10.5f) {
                             val dir = sign(stepX)
                             val now = System.currentTimeMillis()
                             if (now - wiggleWindowStart > 620L) {
@@ -199,16 +199,17 @@ fun LimbJoystick(
                         knobOffset = Offset(dirX * clampedDist, dirY * clampedDist)
 
                         if (dragStarted) {
-                            // Climbing: slightly softer/calmer response.
-                            // Clipping: drastically softer, smoother, low-sensitivity precision curve!
+                            // Climbing: calm, low-sensitivity progressive curve for fine hold placement
+                            // while still reaching 1.0 near the outer rim for dynamic detents.
+                            // Clipping: ultra-calm precision curve around the carabiner gate.
                             val clipMode = latestIsClipping
-                            val deadzone = if (clipMode) 0.05f else 0.04f
+                            val deadzone = if (clipMode) 0.12f else 0.10f
                             val shapedMag = if (rawMag <= deadzone) 0f else {
                                 val t = ((rawMag - deadzone) / (1f - deadzone)).coerceIn(0f, 1f)
                                 if (clipMode) {
-                                    (t * 0.62f + t * t * 0.38f) * 0.72f
+                                    (t * 0.26f + t * t * 0.34f + t * t * t * 0.40f) * 0.72f
                                 } else {
-                                    (t * 0.68f + t * t * 0.32f) * 0.96f
+                                    (t * 0.30f + t * t * 0.35f + t * t * t * 0.35f) * 1.00f
                                 }
                             }
                             val outX = dirX * shapedMag

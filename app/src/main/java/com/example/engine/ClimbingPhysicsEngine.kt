@@ -2286,7 +2286,7 @@ class ClimbingPhysicsEngine(
             if (!ls.isDragging) continue
             val isClippingHand = holdingRopeLimb == dl
             val hrPenalty = if (heartRateBpm > 168f) 0.78f else 1.0f
-            val baseSpeed = if (isClippingHand) 32.0f else 38.0f
+            val baseSpeed = if (isClippingHand) 24.0f else 28.0f
             // Konzentration drives fast, crisp hand placement AND fast rope grabbing!
             val skillSpeed = if (isClippingHand) {
                 (skills.konzentration / 100f) * 14.0f
